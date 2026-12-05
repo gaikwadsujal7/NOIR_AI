@@ -19,6 +19,56 @@ async function generateAIResponse(provider, message) {
         If you don't know something, admit it.
     `;
 
+        // CLOUDFLARE AI - CLOUD INFERENCE
+    if (provider === "cloudflare") {
+
+        const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+        const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+
+        if (!accountId || !apiToken) {
+            throw new Error("Cloudflare credentials are missing.");
+        }
+
+        const response = await fetch(
+            `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Authorization": `Bearer ${apiToken}`,
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    model: "@cf/meta/llama-3.1-8b-instruct-fast",
+
+                    messages: [
+                        {
+                            role: "system",
+                            content: systemPrompt
+                        },
+                        {
+                            role: "user",
+                            content: message
+                        }
+                    ],
+
+                    stream: false
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.errors?.[0]?.message || `Cloudflare error: ${response.status}`
+            );
+        }
+
+        return data.choices?.[0]?.message?.content;
+    }
+
     // OLLAMA - QWEN
     if (provider === "ollama") {
 

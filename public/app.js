@@ -683,9 +683,9 @@ async function sendMessage(message) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                provider: "ollama",
-                message: message
-            })
+    provider: "cloudflare",
+    message: message
+})
         });
 
         const data = await response.json();
