@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>NOIR AI — Book Intelligence</title>
+    <script>try{if(localStorage.getItem("noir-intro-seen"))document.documentElement.classList.add("intro-done")}catch(e){}</script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            NOIR <span>AI</span>
+        </div>
+
+        <button class="new-chat" id="newChat">＋ New chat</button>
+
+        <p class="label">Workspace</p>
+
+        <button class="nav active">◈ &nbsp; Ask Books</button>
+        <button class="nav">⌕ &nbsp; Discover</button>
+        <button class="nav">▤ &nbsp; My Library</button>
+        <button class="nav">◇ &nbsp; Research</button>
+
+        <p class="label recent-label">Recent</p>
+
+        <div id="history" class="history">
+            <p>Your conversations will appear here.</p>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="nav" id="aboutBtn">ⓘ &nbsp; About NOIR AI</button>
+            <button class="nav" id="themeToggle">☀ &nbsp; Light mode</button>
+
+            <div class="profile">
+                <div class="avatar" id="avatar">G</div>
+                <div>
+                    <strong id="profileName">Guest User</strong>
+                    <small id="profileSub">Personal workspace</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+<button
+    id="menuToggle"
+    class="menu-btn"
+    aria-label="Open navigation"
+    aria-expanded="false"
+    aria-controls="sidebar"
+>
+    ☰
+</button>
+            <div class="model-name">
+                NOIR <span>Book Intelligence</span>
+            </div>
+
+            <button class="signin" id="signinBtn">Sign in</button>
+        </header>
+
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon">N</div>
+
+                <h1>What book are we<br><span>exploring today?</span></h1>
+
+                <p>
+                    Discover books, explore ideas and understand
+                    knowledge beyond the pages.
+                </p>
+
+                <div class="suggestions">
+
+                    <button data-prompt="Find books about human psychology">
+                        <span>✳</span>
+                        <div>
+                            <strong>Explore psychology</strong>
+                            <small>Discover books and ideas</small>
+                        </div>
+                    </button>
+
+                    <button data-prompt="Find the best books about philosophy">
+                        <span>◇</span>
+                        <div>
+                            <strong>Explore philosophy</strong>
+                            <small>Explore different perspectives</small>
+                        </div>
+                    </button>
+
+                    <button data-prompt="Find books about human behaviour">
+                        <span>⌕</span>
+                        <div>
+                            <strong>Understand people</strong>
+                            <small>Explore human behaviour</small>
+                        </div>
+                    </button>
+
+                    <button data-prompt="Find books about personal growth">
+                        <span>↗</span>
+                        <div>
+                            <strong>Personal growth</strong>
+                            <small>Discover your next read</small>
+                        </div>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+        </section>
+
+        <footer class="composer-wrapper">
+
+            <form id="searchForm" class="composer">
+
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Ask NOIR about books, authors or ideas..."
+                    autocomplete="off"
+                    aria-label="Ask NOIR about books"
+                >
+
+                <div class="composer-bottom">
+
+                    <span class="composer-hint">
+                        ✧ Book Intelligence
+                    </span>
+
+                    <button type="submit" class="send-btn" aria-label="Send message">↑</button>
+
+                </div>
+
+            </form>
+
+            <p class="disclaimer">
+                NOIR AI can make mistakes. Verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="About NOIR AI">
+    <button class="intro-skip" id="introSkip">Skip</button>
+    <div class="intro-track" id="introTrack">
+        <section class="intro-page">
+            <div class="intro-icon">N</div>
+            <h2>Welcome to NOIR AI</h2>
+            <p>Your book intelligence companion. Ask about books, authors and ideas, and get clear, thoughtful answers.</p>
+        </section>
+        <section class="intro-page">
+            <h2>What you can do</h2>
+            <ul class="intro-list">
+                <li><span>◈</span><div><strong>Ask about any book</strong><small>Summaries, themes, comparisons and what to read next.</small></div></li>
+                <li><span>⌕</span><div><strong>Discover new reads</strong><small>Find related books from open catalogues.</small></div></li>
+                <li><span>↺</span><div><strong>Pick up where you left off</strong><small>Your recent questions are saved for you.</small></div></li>
+            </ul>
+        </section>
+        <section class="intro-page">
+            <h2>Your workspace</h2>
+            <p>Answers come from an AI model running on your own machine. Create an account to keep your workspace, or continue as a guest. NOIR AI can make mistakes, so verify anything important.</p>
+        </section>
+    </div>
+    <div class="intro-foot">
+        <div class="intro-dots" id="introDots"><i class="on"></i><i></i><i></i></div>
+        <button class="intro-next" id="introNext">Continue</button>
+    </div>
+</div>
+
+<dialog id="authDialog" class="auth" aria-labelledby="authTitle">
+    <form id="authForm" novalidate>
+        <div class="auth-head">
+            <h2 id="authTitle">Sign in</h2>
+            <button type="button" class="menu-btn" id="authClose" aria-label="Close">✕</button>
+        </div>
+        <p class="auth-sub" id="authSub">Welcome back. Pick up where you left off.</p>
+        <label class="field" id="nameField" hidden>
+            <span>Name</span>
+            <input id="authName" autocomplete="name" maxlength="60">
+        </label>
+        <label class="field">
+            <span>Email</span>
+            <input id="authEmail" type="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+            <span>Password</span>
+            <input id="authPassword" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <button type="submit" class="auth-submit" id="authSubmit">Sign in</button>
+        <button type="button" class="auth-switch" id="authSwitch">New here? Create an account</button>
+    </form>
+</dialog>
+
+<script src="app.js"></script>
+
+</body>
+</html>
