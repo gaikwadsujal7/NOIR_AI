@@ -429,3 +429,6 @@ html[data-theme="light"] { --glass-shadow-lg: 0 14px 40px rgba(60, 40, 120, .16)
 .auth[open] { animation: none; }
 
 @media (max-height: 520px) { :root { --nav-h: 44px; --nav-top: 6px; } }
+
+/* offsetTop of messages is measured from the scroll container (scrollToMessage) */
+.chat-area { position: relative; }
