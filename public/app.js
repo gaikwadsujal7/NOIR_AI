@@ -256,35 +256,6 @@ function animateWelcome() {
    07. CHAT SCROLL
    ========================================================= */
 
-/* Scroll so a new answer starts at the top of the view and the reader
-   can scroll down through it. Short answers that fit are simply kept in view. */
-function scrollToMessage(el, alwaysTop = false) {
-    requestAnimationFrame(() => {
-        if (!chatArea || !el) return;
-
-        const pad = parseFloat(getComputedStyle(chatArea).paddingTop) || 0;
-        const fits = el.offsetHeight <= chatArea.clientHeight - pad - 24;
-
-        if (fits && !alwaysTop) {
-            scrollChat();
-            return;
-        }
-
-        const top = Math.max(0, el.offsetTop - pad);
-
-        if (gsapReady && !prefersReducedMotion) {
-            gsap.to(chatArea, {
-                scrollTop: top,
-                duration: 0.6,
-                ease: "power3.out",
-                overwrite: "auto"
-            });
-        } else {
-            chatArea.scrollTo({ top, behavior: "smooth" });
-        }
-    });
-}
-
 function scrollChat() {
     requestAnimationFrame(() => {
         if (!chatArea) return;
@@ -712,9 +683,9 @@ async function sendMessage(message) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                provider: "ollama",
-                message: message
-            })
+    provider: "cloudflare",
+    message: message
+})
         });
 
         const data = await response.json();
@@ -725,16 +696,16 @@ async function sendMessage(message) {
             throw new Error(data.error || "Something went wrong.");
         }
 
-        scrollToMessage(createAIMessage(data.answer, { query: message }));
+        createAIMessage(data.answer, { query: message });
 
     } catch (error) {
         loading.remove();
         createAIMessage("Error: " + error.message, { error: true });
-        scrollChat();
         console.error("NOIR AI:", error);
 
     } finally {
         state.searching = false;
+        scrollChat();
     }
 }
 
@@ -764,18 +735,14 @@ async function findBooks(query, button) {
         loading.remove();
         renderResults(data);
 
-        const headings = messages.querySelectorAll(".result-heading");
-
-        scrollToMessage(headings[headings.length - 1], true);
-
     } catch (error) {
         loading.remove();
         createAIMessage("Error: " + error.message, { error: true });
-        scrollChat();
 
     } finally {
         state.searching = false;
         button.disabled = false;
+        scrollChat();
     }
 }
 
