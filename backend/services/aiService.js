@@ -1,7 +1,7 @@
-async function generateAIResponse(provider, message) {
+async function generateAIResponse(provider, messages) {
 
-    if (!message || !message.trim()) {
-        throw new Error("Message cannot be empty.");
+    if (!Array.isArray(messages) || messages.length === 0) {
+        throw new Error("Conversation cannot be empty.");
     }
 
     // NOIR SYSTEM INSTRUCTIONS
@@ -14,12 +14,27 @@ async function generateAIResponse(provider, message) {
         - Discuss authors and their ideas.
         - Compare books and philosophies.
         - Provide accurate and clear answers.
+        - Use previous conversation messages to understand context.
+        - Maintain continuity throughout the conversation.
 
         Never invent book information.
         If you don't know something, admit it.
     `;
 
-        // CLOUDFLARE AI - CLOUD INFERENCE
+    const conversation = messages
+        .filter(msg =>
+            msg &&
+            ["user", "assistant"].includes(msg.role) &&
+            typeof msg.content === "string" &&
+            msg.content.trim()
+        )
+        .slice(-20);
+
+    if (conversation.length === 0) {
+        throw new Error("No valid conversation messages.");
+    }
+
+    // CLOUDFLARE AI
     if (provider === "cloudflare") {
 
         const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -33,26 +48,17 @@ async function generateAIResponse(provider, message) {
             `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`,
             {
                 method: "POST",
-
                 headers: {
                     "Authorization": `Bearer ${apiToken}`,
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify({
                     model: "@cf/meta/llama-3.1-8b-instruct-fast",
-
                     messages: [
-                        {
-                            role: "system",
-                            content: systemPrompt
-                        },
-                        {
-                            role: "user",
-                            content: message
-                        }
+                        { role: "system", content: systemPrompt },
+                        ...conversation
                     ],
-
+                    max_tokens: 2048,
                     stream: false
                 })
             }
@@ -66,7 +72,13 @@ async function generateAIResponse(provider, message) {
             );
         }
 
-        return data.choices?.[0]?.message?.content;
+        const answer = data.choices?.[0]?.message?.content;
+
+        if (!answer) {
+            throw new Error("Cloudflare returned an empty response.");
+        }
+
+        return answer;
     }
 
     // OLLAMA - QWEN
@@ -74,25 +86,15 @@ async function generateAIResponse(provider, message) {
 
         const response = await fetch("http://localhost:11434/api/chat", {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 model: process.env.OLLAMA_MODEL || "qwen2.5:3b",
-
                 messages: [
-                    {
-                        role: "system",
-                        content: systemPrompt
-                    },
-                    {
-                        role: "user",
-                        content: message
-                    }
+                    { role: "system", content: systemPrompt },
+                    ...conversation
                 ],
-
                 stream: false
             })
         });
@@ -102,43 +104,7 @@ async function generateAIResponse(provider, message) {
         }
 
         const data = await response.json();
-
         return data.message.content;
-    }
-
-    // OPENAI
-    if (provider === "openai") {
-
-        const OpenAI = require("openai");
-
-        const openai = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY
-        });
-
-        const response = await openai.responses.create({
-            model: process.env.OPENAI_MODEL || "gpt-4.1",
-            instructions: systemPrompt,
-            input: message
-        });
-
-        return response.output_text;
-    }
-
-    // GEMINI
-    if (provider === "gemini") {
-
-        const { GoogleGenAI } = require("@google/genai");
-
-        const gemini = new GoogleGenAI({
-            apiKey: process.env.GEMINI_API_KEY
-        });
-
-        const response = await gemini.models.generateContent({
-            model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-            contents: `${systemPrompt}\n\nUser: ${message}`
-        });
-
-        return response.text;
     }
 
     throw new Error("Unsupported AI provider.");

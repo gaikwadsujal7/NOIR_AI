@@ -66,6 +66,7 @@ const state = {
     searching: false,
     requestController: null,
     searchHistory: [],
+    conversation: [],
     theme: localStorage.getItem("noir-theme") || "dark"
 };
 
@@ -672,6 +673,11 @@ async function sendMessage(message) {
     saveHistory(message);
     createUserMessage(message);
 
+    state.conversation.push({
+        role: "user",
+        content: message
+    });
+
     const loading = createLoading("Thinking");
 
     scrollChat();
@@ -679,13 +685,15 @@ async function sendMessage(message) {
     try {
         const response = await fetch("/api/ai/chat", {
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
-    provider: "cloudflare",
-    message: message
-})
+                provider: "cloudflare",
+                messages: state.conversation
+            })
         });
 
         const data = await response.json();
@@ -696,11 +704,27 @@ async function sendMessage(message) {
             throw new Error(data.error || "Something went wrong.");
         }
 
-        createAIMessage(data.answer, { query: message });
+        // Save AI response to conversation
+        state.conversation.push({
+            role: "assistant",
+            content: data.answer
+        });
+
+        createAIMessage(data.answer, {
+            query: message
+        });
 
     } catch (error) {
+
+        // Remove failed user message from conversation
+        state.conversation.pop();
+
         loading.remove();
-        createAIMessage("Error: " + error.message, { error: true });
+
+        createAIMessage("Error: " + error.message, {
+            error: true
+        });
+
         console.error("NOIR AI:", error);
 
     } finally {
@@ -1144,6 +1168,7 @@ async function startNewChat() {
     }
 
     messages.innerHTML = "";
+    state.conversation = [];
 
     messages.style.opacity = "";
     messages.style.transform = "";
