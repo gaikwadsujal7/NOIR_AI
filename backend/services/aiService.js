@@ -58,7 +58,7 @@ async function generateAIResponse(provider, messages) {
                         { role: "system", content: systemPrompt },
                         ...conversation
                     ],
-                    max_tokens: 2048,
+                    max_tokens: 10000,
                     stream: false
                 })
             }
